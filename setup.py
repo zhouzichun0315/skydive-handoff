@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "scripts"
 BASE = Path.home() / ".local/share/skydive-handoff"
 HELPERS = ("launcher", "receipt", "consent")
-FILES = ("bridge.py", "read.py", "usage.py")
+FILES = ("bridge.py", "read.py", "usage.py", "handoff.py")
 HOSTS = ("codex", "antigravity", "desktop")
 
 

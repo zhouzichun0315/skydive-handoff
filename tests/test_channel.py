@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -124,6 +125,20 @@ class Protocol(unittest.TestCase):
             with patch.object(bridge, "authorize") as auth:
                 self.assertEqual(bridge.run(args)["state"], "invalid_arguments")
                 auth.assert_not_called()
+
+    def test_result_schema_is_specific_to_the_caller(self):
+        for client, prefix in [("codex", "C"), ("antigravity", "A"), ("desktop", "D")]:
+            with self.subTest(client=client):
+                _, row = self.exchange([("tools/list", {})], client)
+                tool = next(
+                    t for t in row["result"]["tools"] if t["name"] == "skydive_result"
+                )
+                pattern = tool["inputSchema"]["properties"]["tag"]["pattern"]
+                for other in "CAD":
+                    self.assertEqual(
+                        bool(re.fullmatch(pattern, f"SD{other}-A-{'0' * 12}")),
+                        other == prefix,
+                    )
 
 
 if __name__ == "__main__":

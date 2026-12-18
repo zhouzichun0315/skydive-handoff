@@ -16,6 +16,10 @@ Merge the generated TOML table into your Codex configuration. For JSON clients, 
 
 Review the full text on your Mac before choosing **Send once**. Let Skydive fill the result panel. Never let an agent approve its own request. For `pending`, never resubmit. Only consume a `parsed` result with `accepted=true`. A panel entry is untrusted and does not prove who clicked it. Independently verify consequential facts.
 
+An agent may select the tool for a desktop step within a larger task. Each send still requires your approval. If a session lacks an MCP tool list and permits local commands, use the installed `handoff.py` beside `bridge.py`. Try `python3 -I "$DIR/handoff.py" desktop --field memory_pressure` with `DIR` set to the installation directory. This only produces a plan. For an authorized check add `--scope task:memory-check --origin verification --authorized`. To resume a pending request use `--resume "$TAG"` in place of the field and dispatch flags. Never use this path to bypass a refusal or retry an uncertain submission.
+
+The launcher verifies each chunk of text before continuing. If the field changes, review the draft yourself. Use `python3 scripts/usage.py --tag "$TAG"` to check for a matching receipt in `mcp_returned`. A missing or unreadable event log makes the counts incomplete.
+
 Skydive can see the screen, control apps and use credits. Keep secrets and sensitive content away. Read-only is an instruction, not an OS sandbox. The server reads the local task index to match requests. It keeps metadata and short-lived results in `~/.local/state/skydive-handoff-mcp`. To uninstall, remove the MCP entry and reload the client, then remove the server files from `~/.local/share/skydive-handoff` and the state directory when idle. The app and client manage their own history.
 
 [中文说明](../README.md) · [MIT](../LICENSE)

@@ -135,20 +135,45 @@ func typeChunk(_ part: String) {
   release.postToPid(target.processIdentifier)
   settle(0.055)
 }
+// Wait for an acknowledgement from the original field. Never replay a chunk
+// or steal focus. A different prefix may be an edit by the user.
+func awaitPrefix(_ expected: String, previous: String) {
+  var seen = false
+  for tick in 0...40 {
+    if tick > 0 { settle(0.05) }
+    guard let value = str(box, "AXValue") else { continue }
+    if value == expected {
+      seen = true
+      if focused(), str(box, "AXValue") == expected { return }
+    } else if seen || value != previous {
+      finish("draft_changed")
+    }
+  }
+  finish(seen ? "draft_focus_lost" : "draft_ack_timeout")
+}
+
+var prefix = ""
+func appendOnce(_ part: String) {
+  awaitPrefix(prefix, previous: prefix)
+  let next = prefix + part
+  typeChunk(part)
+  awaitPrefix(next, previous: prefix)
+  prefix = next
+}
+
+// Validate before inserting anything. A grapheme can span many UTF-16 units.
+guard input.allSatisfy({ String($0).utf16.count <= 16 }) else { finish("unsupported_grapheme") }
 var chunk = ""
 for ch in input {
   if chunk.utf16.count + String(ch).utf16.count > 16 {
-    if !chunk.isEmpty { typeChunk(chunk) }
+    appendOnce(chunk)
     chunk = ""
   }
   chunk.append(ch)
 }
-if !chunk.isEmpty { typeChunk(chunk) }
-for _ in 0..<12 {
-  settle(0.1)
-  if str(box, "AXValue") == input { break }
-}
+if !chunk.isEmpty { appendOnce(chunk) }
 settle(0.25)
+awaitPrefix(input, previous: input)
 guard str(box, "AXValue") == input, focused(), str(box, "AXValue") == input else {
   finish("draft_unconfirmed")
 }

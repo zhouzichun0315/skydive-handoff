@@ -28,6 +28,7 @@ result = {
     },
 }
 rows = []
+tags = {}
 unreadable = 0
 for path in paths:
     try:
@@ -46,6 +47,9 @@ for path in paths:
                     continue
                 host = clients[match[2]]
                 origin = origins[match[3]]
+                if match[1] in tags:
+                    continue
+                tags[match[1]] = (host, origin)
                 result["accepted"] += 1
                 result[origin] += 1
                 result["hosts"][host][origin] += 1
@@ -69,6 +73,58 @@ for path in paths:
 if not paths or unreadable:
     print(json.dumps(dict(state="incomplete", found=len(paths), unreadable=unreadable)))
     raise SystemExit(2)
+# A finished job or an open panel alone cannot establish delivery.
+log = Path.home() / ".local/state/skydive-handoff-mcp/events.jsonl"
+accepted, returned = set(), set()
+complete = True
+try:
+    with log.open(encoding="utf-8") as stream:
+        for line in stream:
+            try:
+                event = json.loads(line)
+                tag = event.get("tag")
+                if tag not in tags or event.get("client") != tags[tag][0]:
+                    continue
+                if event.get("event") == "accepted":
+                    accepted.add(tag)
+                if (
+                    event.get("event") == "tool"
+                    and event.get("name") in ("skydive_run", "skydive_result")
+                    and event.get("status") == "parsed"
+                ):
+                    returned.add(tag)
+            except (AttributeError, TypeError, ValueError):
+                complete = False
+except (OSError, UnicodeError):
+    complete = False
+delivered = accepted & returned
+result["mcp_events"] = "readable" if complete else "incomplete"
+result["mcp_returned"] = dict.fromkeys(origins.values(), 0)
+for tag in delivered:
+    result["mcp_returned"][tags[tag][1]] += 1
+
+# A blind test can look like ordinary auto-selection to the agent. Keep the
+# original counters and allow an optional local list of known test tags.
+try:
+    labels = set(
+        log.with_name("simulated-auto.txt").read_text(encoding="utf-8").splitlines()
+    )
+    if not all(re.fullmatch(r"SD[CAD]-A-[0-9a-f]{12}", tag) for tag in labels):
+        raise ValueError("invalid test tag")
+    automatic = {t for t, (_, origin) in tags.items() if origin == "auto"}
+
+    def counts(group):
+        return dict(accepted=len(group), mcp_returned=len(group & delivered))
+
+    result["auto_breakdown"] = dict(
+        labels="readable",
+        simulated=counts(automatic & labels),
+        unmarked=counts(automatic - labels),
+    )
+except FileNotFoundError:
+    result["auto_breakdown"] = dict(labels="missing")
+except (OSError, ValueError):
+    result["auto_breakdown"] = dict(labels="incomplete")
 if args.tag:
     result["matches"] = rows
 result["source"] = "local_task_tags"
