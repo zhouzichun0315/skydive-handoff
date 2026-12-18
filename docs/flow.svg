@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 262" role="img" aria-labelledby="title desc">
+<title id="title">Skydive Handoff · 内存压力示例</title>
+<desc id="desc">Agent 通过 MCP 发起桌面观察，用户确认，Skydive 读图，原 Agent 收到黄色并复核系统数值 2。</desc>
+<rect width="1040" height="262" rx="22" fill="#112722"/>
+<g font-family="ui-monospace,monospace" font-size="16" fill="#c3f784">
+<text x="42" y="44" letter-spacing="2">SKYDIVE HANDOFF</text>
+<text x="997" y="44" text-anchor="end">MCP / macOS</text>
+<path d="M42 68H998" stroke="#446056"/>
+</g>
+<path fill="none" stroke="#c3f784" stroke-width="2.5" d="M223 142h46l-9 -8m9 8-9 8m228-8h46l-9-8m9 8-9 8m218-8h46l-9-8m9 8-9 8"/>
+<g font-family="system-ui,sans-serif" font-size="24" font-weight="600" fill="#faf8ec">
+<text x="42" y="144">Agent 提出请求</text><text x="304" y="144">你核对并确认</text>
+<text x="569" y="144">Skydive 读图</text><text x="822" y="144">Agent 复核</text>
+</g>
+<g font-family="system-ui,sans-serif" fill="#c5d4ca" font-size="18">
+<text x="42" y="187">内存压力如何？</text><text x="304" y="187">仅本次发送</text>
+<circle cx="580" cy="181" r="8" fill="#ffcd46"/><text x="599" y="187" fill="#ffcd46">YELLOW</text>
+<text x="822" y="187">sysctl → 2</text></g>
+<path d="M907 205v22H122v-19m-6 7 6-7 6 7" fill="none" stroke="#779d88" stroke-width="1.7" stroke-dasharray="5 4"/>
+</svg>
